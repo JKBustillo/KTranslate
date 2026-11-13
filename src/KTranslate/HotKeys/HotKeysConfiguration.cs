@@ -14,7 +14,7 @@ namespace KTranslate.HotKeys
             TranslationStateKey = new HotKeyInfo(Key.OemTilde, KeyModifier.None),
             ShowSelectionAreaKey = new HotKeyInfo(Key.Y, KeyModifier.Alt),
             OnceTranslateKey = new HotKeyInfo(Key.F, KeyModifier.Alt),
-            WindowStyleChangeKey = new HotKeyInfo(Key.T, KeyModifier.Ctrl),
+            WindowStyleChangeKey = new HotKeyInfo(Key.W, KeyModifier.Alt),
 
             ChatVisibilityGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None),
             SelectAreaGamepadKey = new GamepadHotKeyInfo(GamepadKeyCode.None),
@@ -159,7 +159,7 @@ namespace KTranslate.HotKeys
         private HotKeyInfo _settingVisibilityKey;
         private HotKeyInfo _showSelectionAreaKey;
         private HotKeyInfo _onceTranslateKey;
-        private HotKeyInfo _windowStyleChangeKey = new HotKeyInfo(Key.T, KeyModifier.Ctrl);
+        private HotKeyInfo _windowStyleChangeKey = new HotKeyInfo(Key.W, KeyModifier.Alt);
 
         private GamepadHotKeyInfo _chatVisibilityGamepadKey;
         private GamepadHotKeyInfo _selectAreaGamepadKey;
