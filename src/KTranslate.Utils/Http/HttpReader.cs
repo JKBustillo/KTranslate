@@ -18,6 +18,7 @@ namespace KTranslate.Utils.Http
         public string? Accept { get; set; } = "text/html, application/xhtml+xml, */*";
         public string? ContentType { get; set; } = "application/x-www-form-urlencoded";
         public WebProxy? Proxy { get; set; }
+        public TimeSpan? Timeout { get; set; }
 
         protected string? AuthorizationString;
 
@@ -109,6 +110,10 @@ namespace KTranslate.Utils.Http
             webRequest.Method = method.ToString();
             HttpWebRequest httpWebRequest = (HttpWebRequest)webRequest;
             httpWebRequest.Proxy = Proxy;
+            if (Timeout.HasValue)
+            {
+                httpWebRequest.Timeout = (int)Timeout.Value.TotalMilliseconds;
+            }
 
             if (UserAgent != null)
             {

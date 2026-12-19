@@ -53,7 +53,11 @@ namespace KTranslate.Processing
         private long _lastTranslatedTextTicks;
         private string _lastPrimaryText = string.Empty;
 
+        private Task _preloadTask = Task.CompletedTask;
+        private volatile bool _modelIsLoading;
+
         private const float MIN_SCORE_THRESHOLD = 2.1f;
+        private const string MODEL_LOADING_TEXT = "Loading translation model, this can take a couple of minutes...";
         
         public TranslationProcessingService(ICapturerFactory capturerFactory, IChatTextMediator chatTextMediator, OcrEnginesFactory ocrEnginesFactory,
             TranslatorFactory translationFactory, TtsFactory ttsFactory, TtsConfiguration ttsConfiguration,
@@ -82,6 +86,39 @@ namespace KTranslate.Processing
             _ttsConfiguration.PropertyChanged += TtsConfigurationOnPropertyChanged;
         }
 
+        public void PreloadTranslator()
+        {
+            if (_preloadTask.IsCompleted && _translator is IPreloadableTranslator translator)
+            {
+                _preloadTask = PreloadTranslatorAsync(translator);
+            }
+        }
+
+        private async Task PreloadTranslatorAsync(IPreloadableTranslator translator)
+        {
+            try
+            {
+                if (await translator.IsLoadedAsync().ConfigureAwait(false))
+                {
+                    return;
+                }
+
+                _modelIsLoading = true;
+                _chatTextMediator.SendText(MODEL_LOADING_TEXT, TextTypes.Info);
+                await translator.LoadAsync().ConfigureAwait(false);
+                _chatTextMediator.SendText("Translation model is ready", TextTypes.Info);
+            }
+            catch (Exception ex)
+            {
+                _chatTextMediator.SendText($"Failed to load translation model: {ex.Message}", false);
+                _logger.LogError(ex, "Translation model loading failed");
+            }
+            finally
+            {
+                _modelIsLoading = false;
+            }
+        }
+
         public void StartProcessing()
         {
             if (IsStarted)
@@ -106,9 +143,17 @@ namespace KTranslate.Processing
             _lastTranslatedTextTicks = DateTime.UtcNow.Ticks;
             _lastPrimaryText = string.Empty;
             _ctSource = new CancellationTokenSource();
-            Task.Factory.StartNew(() => TranslateInternal(_ctSource.Token));
 
             _chatTextMediator.SendText("Translation started", TextTypes.Info);
+            if (_modelIsLoading)
+            {
+                _chatTextMediator.SendText(MODEL_LOADING_TEXT, TextTypes.Info);
+            }
+
+            PreloadTranslator();
+            var translatorReady = _translator is IPreloadableTranslator ? _preloadTask : Task.CompletedTask;
+            var cancellationToken = _ctSource.Token;
+            Task.Factory.StartNew(() => TranslateInternal(translatorReady, cancellationToken));
         }
 
         public void ProcessOnce(RectangleF captureArea)
@@ -129,7 +174,7 @@ namespace KTranslate.Processing
             _chatTextMediator.SendText("Translation finished", TextTypes.Info);
         }
 
-        private void TranslateInternal(CancellationToken cancellationToken)
+        private void TranslateInternal(Task translatorReady, CancellationToken cancellationToken)
         {
             const int MAX_TRANSLATE_TASK_POOL = 4;
             const int SEQUENTIAL_DIFF_LETTERS = 3;
@@ -181,6 +226,16 @@ namespace KTranslate.Processing
                 }
             }
 
+            try
+            {
+                translatorReady.Wait(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            Interlocked.Exchange(ref _lastTranslatedTextTicks, DateTime.UtcNow.Ticks);
             CapturerEnsureInitialized();
             while (!cancellationToken.IsCancellationRequested)
             {

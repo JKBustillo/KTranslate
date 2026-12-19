@@ -175,6 +175,7 @@ namespace KTranslate.MVVM.ViewModels
         private async void OnLoadedCommand()
         {
             SendHelpText();
+            Model.PreloadTranslator();
 
             _hasUpdates = await _updateManager.CheckNewVersionAsync();
             if (_hasUpdates)

@@ -52,6 +52,11 @@ namespace KTranslate.MVVM.Models
             ChatFirstItemsRemoved?.Invoke(this, new ChatFirstItemsRemovedEventArgs(count));
         }
 
+        public void PreloadTranslator()
+        {
+            _translationProcessingService.PreloadTranslator();
+        }
+
         public void StartTranslation()
         {
             if (TranslationIsRunning)
