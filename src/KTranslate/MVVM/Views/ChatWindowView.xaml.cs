@@ -20,7 +20,12 @@ namespace KTranslate.MVVM.Views
         [DllImport("user32.dll")]
         private static extern bool SetWindowDisplayAffinity(IntPtr hwnd, uint affinity);
 
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+
         private const uint WDA_EXCLUDEFROMCAPTURE = 0x11;
+        private const uint WM_SYSCOMMAND = 0x0112;
+        private const int SC_SIZE_TOPRIGHT = 0xF000 + 5;
 
         public ChatWindowView()
         {
@@ -68,6 +73,13 @@ namespace KTranslate.MVVM.Views
             {
                 this.DragMove();
             }
+        }
+
+        private void TopRightResizeGrip_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            SendMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_SIZE_TOPRIGHT, IntPtr.Zero);
+            e.Handled = true;
         }
 
         private void Window_Activated(object sender, EventArgs e)
