@@ -21,11 +21,25 @@ namespace KTranslate.MVVM.Views
         private static extern bool SetWindowDisplayAffinity(IntPtr hwnd, uint affinity);
 
         [DllImport("user32.dll")]
-        private static extern IntPtr SendMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+        private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            public int Left, Top, Right, Bottom;
+        }
 
         private const uint WDA_EXCLUDEFROMCAPTURE = 0x11;
-        private const uint WM_SYSCOMMAND = 0x0112;
-        private const int SC_SIZE_TOPRIGHT = 0xF000 + 5;
+        private const int WM_NCHITTEST = 0x0084;
+        private const int HTLEFT = 10;
+        private const int HTRIGHT = 11;
+        private const int HTTOP = 12;
+        private const int HTTOPLEFT = 13;
+        private const int HTTOPRIGHT = 14;
+        private const int HTBOTTOM = 15;
+        private const int HTBOTTOMLEFT = 16;
+        private const int HTBOTTOMRIGHT = 17;
+        private const int ResizeBorderPixels = 8;
 
         public ChatWindowView()
         {
@@ -75,11 +89,37 @@ namespace KTranslate.MVVM.Views
             }
         }
 
-        private void TopRightResizeGrip_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private IntPtr ResizeBorderHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
-            var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            SendMessage(hwnd, WM_SYSCOMMAND, (IntPtr)SC_SIZE_TOPRIGHT, IntPtr.Zero);
-            e.Handled = true;
+            if (msg != WM_NCHITTEST || !GetWindowRect(hwnd, out var rect))
+                return IntPtr.Zero;
+
+            var x = unchecked((short)(long)lParam);
+            var y = unchecked((short)((long)lParam >> 16));
+
+            var left = x < rect.Left + ResizeBorderPixels;
+            var right = x >= rect.Right - ResizeBorderPixels;
+            var top = y < rect.Top + ResizeBorderPixels;
+            var bottom = y >= rect.Bottom - ResizeBorderPixels;
+
+            var hit = (top, bottom, left, right) switch
+            {
+                (true, _, true, _) => HTTOPLEFT,
+                (true, _, _, true) => HTTOPRIGHT,
+                (_, true, true, _) => HTBOTTOMLEFT,
+                (_, true, _, true) => HTBOTTOMRIGHT,
+                (true, _, _, _) => HTTOP,
+                (_, true, _, _) => HTBOTTOM,
+                (_, _, true, _) => HTLEFT,
+                (_, _, _, true) => HTRIGHT,
+                _ => 0,
+            };
+
+            if (hit == 0)
+                return IntPtr.Zero;
+
+            handled = true;
+            return (IntPtr)hit;
         }
 
         private void Window_Activated(object sender, EventArgs e)
@@ -102,6 +142,9 @@ namespace KTranslate.MVVM.Views
             viewModel.Model.Configuration.ExcludeFromCaptueChanged += Configuration_ExcludeFromCaptueChanged;
 
             ExcludeFromCapture(viewModel.Model.Configuration.ExcludeFromCaptue);
+
+            var source = System.Windows.Interop.HwndSource.FromHwnd(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            source.AddHook(ResizeBorderHook);
         }
 
         private void Configuration_ExcludeFromCaptueChanged(object sender, EventArgs e)

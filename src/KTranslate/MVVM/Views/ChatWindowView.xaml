@@ -70,15 +70,5 @@
                 FontStyle="Italic"
                 Foreground="{DynamicResource PrimaryHueMidBrush}" />
         </TextBlock>
-        <ResizeGrip
-            HorizontalAlignment="Right"
-            VerticalAlignment="Top"
-            Cursor="SizeNESW"
-            MouseLeftButtonDown="TopRightResizeGrip_MouseLeftButtonDown"
-            RenderTransformOrigin="0.5,0.5">
-            <ResizeGrip.RenderTransform>
-                <ScaleTransform ScaleY="-1" />
-            </ResizeGrip.RenderTransform>
-        </ResizeGrip>
     </Grid>
 </Window>
