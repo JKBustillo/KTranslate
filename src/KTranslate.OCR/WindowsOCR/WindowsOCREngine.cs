@@ -26,15 +26,13 @@ namespace KTranslate.OCR.WindowsOCR
         public WindowsOCREngine(LanguageDescriptor languageDescriptor)
         {
             LanguageDescriptor = languageDescriptor;
-            MsEngine = OcrEngine.TryCreateFromLanguage(new Language(LanguageDescriptor.Code));
+            MsEngine = OcrEngine.TryCreateFromLanguage(new Language(LanguageDescriptor.Code))
+                ?? throw new InvalidOperationException($"Windows OCR language pack is not installed: {LanguageDescriptor.Code}");
             ImgFormat = ImageFormat.Tiff;
         }
 
         public string[] GetTextLines(byte[] image)
         {
-            if (MsEngine == null) 
-                return [];
-
             using var stream = new MemoryStream(image);
             Bitmap bitmap = PreProcess(new Bitmap(stream));
 

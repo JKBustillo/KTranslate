@@ -10,6 +10,7 @@ using OpenCvSharp;
 using KTranslate.Infrastructure;
 using KTranslate.OCR;
 using KTranslate.OCR.Configuration;
+using KTranslate.OCR.WindowsOCR;
 using KTranslate.Processing.Configuration;
 using KTranslate.Processing.Exceptions;
 using KTranslate.Processing.Interfaces;
@@ -86,6 +87,14 @@ namespace KTranslate.Processing
             if (IsStarted)
             {
                 return;
+            }
+
+            // Picks up a Windows OCR language pack installed or removed since the last start
+            _engines = InitializeEngines();
+            if (_ocrGeneralConfiguration.GetConfiguration<WindowsOCRConfiguration>().Enabled && !_engines.OfType<WindowsOCREngine>().Any())
+            {
+                _chatTextMediator.SendText($"Windows OCR has no language pack for {_translationConfiguration.TranslateFromLang}. " +
+                                           "Turn Windows OCR off and on in the settings to install it.", false);
             }
 
             if (!_engines.Any())
