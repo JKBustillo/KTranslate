@@ -73,8 +73,8 @@ Las versiones compiladas del proyecto original están en la [página de releases
 1. Abre los ajustes (**Alt+G**)
 2. Elige los idiomas: el de origen para el OCR y el de destino para la traducción
 3. Elige los motores de reconocimiento de texto (mira los consejos de uso para saber cuáles conviene activar)
-4. Define el área de captura: pulsa **Alt+Q** y selecciona una zona de la pantalla
-5. Inicia la traducción (pulsa **~**)
+4. Define el área de captura: pulsa **Alt+Q** y selecciona una zona de la pantalla. La traducción empieza sola
+5. Pulsa **~** para detener o reanudar la traducción
 
 ### Motores de OCR recomendados
 

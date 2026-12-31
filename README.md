@@ -73,8 +73,8 @@ Builds of the original project are on the [Translumo releases page](https://gith
 1. Open the Settings (**Alt+G**)
 2. Select languages: source language for OCR and translation language
 3. Select text recognition engines (see Usage Tips for recommended modes)
-4. Define the capture area: press **Alt+Q** and select an area on the screen
-5. Run translation (press **~**)
+4. Define the capture area: press **Alt+Q** and select an area on the screen. Translation starts automatically
+5. Press **~** to stop or resume translation
 
 ### Recommended OCR Engines
 

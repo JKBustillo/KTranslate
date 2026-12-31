@@ -103,6 +103,10 @@ namespace KTranslate.MVVM.ViewModels
             if (result.HasValue && result.Value)
             {
                 Model.CaptureConfiguration.CaptureArea = window.SelectedArea;
+                if (!window.SelectedArea.IsEmpty)
+                {
+                    StartTranslation(true);
+                }
             }
         }
 
